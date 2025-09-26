@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: mcc-account-service
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://${DB_HOST:localhost:5432}/${DB_NAME:dbmcc_colin}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:DEV2025}
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+server:
+  port: ${SERVER_PORT:8081}
+feign:
+  clients:
+    customer:
+      name: customer-service
+      url: ${CUSTOMER_SERVICE_URL:http://localhost:8083/customers}
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,metrics,circuitbreakers"
+  endpoint:
+    health:
+      show-details: always
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-size: 5
+        minimum-number-of-calls: 3
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 2
+
+  timelimiter:
+    instances:
+      customerCircuitBreaker:
+        timeout-duration: 5s
